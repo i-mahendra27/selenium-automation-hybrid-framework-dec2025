@@ -1,10 +1,6 @@
 # Selenium Hybrid Automation Framework
 
-[![API tests](https://github.com/i-mahendra27/selenium-hybrid-automation-framework-dec2025/actions/workflows/api-tests.yml/badge.svg)](https://github.com/i-mahendra27/selenium-hybrid-automation-framework-dec2025/actions/workflows/api-tests.yml)
-
 Test automation framework in Java for a web shop ([OpenCart](https://www.opencart.com/), UI) and a REST API ([Fake Store API](https://fakestoreapi.com/)), with one Allure report for both.
-
-**[Open the latest API test report](https://i-mahendra27.github.io/selenium-hybrid-automation-framework-dec2025/)** (published by GitHub Actions, nothing to install)
 
 ![Allure overview of the API tests](docs/images/allure-overview.png)
 
@@ -26,7 +22,7 @@ The test cases are in [`docs/scenarios`](docs/scenarios), with the steps, expect
 
 ## Tech stack
 
-Java 25, Maven, Selenium 4, TestNG, REST Assured, Allure, Apache POI, DataFaker, MySQL (JDBC), Log4j2, GitHub Actions.
+Java 25, Maven, Selenium 4, TestNG, REST Assured, Allure, Apache POI, DataFaker, MySQL (JDBC), Log4j2.
 
 ## Architecture
 
@@ -95,10 +91,6 @@ mvn test "-Dtest=LoginTest"
 ```bash
 mvn allure:serve
 ```
-
-## Continuous integration
-
-[`api-tests.yml`](.github/workflows/api-tests.yml) runs the API tests on every push to `main` and publishes the Allure report to GitHub Pages, for failed runs too. The UI tests run locally, because they need an OpenCart installation.
 
 ## Author
 
