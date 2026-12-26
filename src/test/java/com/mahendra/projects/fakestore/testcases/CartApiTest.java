@@ -7,6 +7,7 @@ import com.mahendra.enums.CategoryType;
 import com.mahendra.enums.ScenarioType;
 import com.mahendra.projects.fakestore.clients.CartClient;
 import com.mahendra.projects.fakestore.models.Cart;
+import io.qameta.allure.Param;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
@@ -21,9 +22,6 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertTrue;
 
 public class CartApiTest extends BaseApiTest {
 
@@ -88,8 +86,8 @@ public class CartApiTest extends BaseApiTest {
 
         List<Integer> ids = cartClient.getAll(Map.of("sort", "desc")).then().statusCode(200)
                 .extract().jsonPath().getList("id", Integer.class);
-        assertEquals(ids.size(), TOTAL_CARTS);
-        assertEquals(ids, ids.stream().sorted(Comparator.reverseOrder()).toList());
+        assertEquals(ids.size(), TOTAL_CARTS, "number of carts");
+        assertEquals(ids, ids.stream().sorted(Comparator.reverseOrder()).toList(), "ids are in descending order");
     }
 
     @Test(description = "TC_CT_005 - Validate filtering the carts by a date range")
@@ -99,12 +97,12 @@ public class CartApiTest extends BaseApiTest {
         LocalDate start = LocalDate.of(2020, 1, 1);
         LocalDate end = LocalDate.of(2020, 2, 1);
         List<String> dates = cartClient.getAll(Map.of("startdate", start.toString(), "enddate", end.toString()))
-                .then().statusCode(200).extract().jsonPath().getList("date", String.class);
-        assertFalse(dates.isEmpty(), "The date range must return at least one cart");
-        for (String date : dates) {
+                .then().statusCode(200).body("", not(empty())).extract().jsonPath().getList("date", String.class);
+        List<String> outsideRange = dates.stream().filter(date -> {
             LocalDate cartDate = LocalDate.parse(date.substring(0, 10));
-            assertTrue(!cartDate.isBefore(start) && !cartDate.isAfter(end), date + " is outside the date range");
-        }
+            return cartDate.isBefore(start) || cartDate.isAfter(end);
+        }).toList();
+        assertEquals(outsideRange, List.of(), "no cart date is outside the range");
     }
 
     @Test(description = "TC_CT_006 - Validate creating a cart with valid data")
@@ -113,7 +111,7 @@ public class CartApiTest extends BaseApiTest {
     public void TC_CT_006_createCart() {
         Cart cart = newCart();
         Cart created = cartClient.create(cart).then().statusCode(201).extract().as(Cart.class);
-        assertEquals(created, cart.withId(NEW_ID));
+        assertEquals(created, cart.withId(NEW_ID), "created cart holds the values that were sent");
     }
 
     @Test(description = "TC_CT_007 - Validate replacing a cart")
@@ -122,7 +120,7 @@ public class CartApiTest extends BaseApiTest {
     public void TC_CT_007_replaceCart() {
         Cart cart = newCart();
         Cart replaced = cartClient.replace(1, cart).then().statusCode(200).extract().as(Cart.class);
-        assertEquals(replaced, cart.withId(1));
+        assertEquals(replaced, cart.withId(1), "replaced cart holds the values that were sent");
     }
 
     @Test(description = "TC_CT_008 - Validate updating only the products of a cart")
@@ -131,7 +129,7 @@ public class CartApiTest extends BaseApiTest {
     public void TC_CT_008_updateCartProducts() {
         Cart products = new Cart(null, null, null, List.of(new Cart.Item(3, 5)));
         Cart updated = cartClient.update(1, products).then().statusCode(200).extract().as(Cart.class);
-        assertEquals(updated, products.withId(1));
+        assertEquals(updated, products.withId(1), "response holds the id and the products that were sent");
     }
 
     @Test(description = "TC_CT_009 - Validate deleting a cart")
@@ -146,7 +144,7 @@ public class CartApiTest extends BaseApiTest {
     @Test(description = "TC_CT_010 - Validate retrieving a cart that does not exist", dataProvider = "missingIds")
     @FrameworkAnnotation(author = AuthorType.Mahendra, category = {CategoryType.API, CategoryType.SANITY},
             scenarioType = {ScenarioType.NEGATIVE})
-    public void TC_CT_010_getMissingCart(int id) {
+    public void TC_CT_010_getMissingCart(@Param(name = "id") int id) {
         // Deviation: a missing resource should return 404
         cartClient.getById(id).then().statusCode(200).body(equalTo("null"));
     }
@@ -190,10 +188,10 @@ public class CartApiTest extends BaseApiTest {
     @Test(description = "TC_CT_015 - Validate creating a cart with invalid data", dataProvider = "invalidCarts")
     @FrameworkAnnotation(author = AuthorType.Mahendra, category = {CategoryType.API, CategoryType.FUNCTIONALITY},
             scenarioType = {ScenarioType.NEGATIVE})
-    public void TC_CT_015_createCartWithInvalidData(Cart cart) {
+    public void TC_CT_015_createCartWithInvalidData(@Param(name = "cart") Cart cart) {
         // Deviation: invalid data should return 400
         Cart created = cartClient.create(cart).then().statusCode(201).extract().as(Cart.class);
-        assertEquals(created, cart.withId(NEW_ID));
+        assertEquals(created, cart.withId(NEW_ID), "created cart holds the values that were sent");
     }
 
     @Test(description = "TC_CT_016 - Validate creating a cart with malformed JSON")

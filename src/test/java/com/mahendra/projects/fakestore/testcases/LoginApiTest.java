@@ -8,6 +8,7 @@ import com.mahendra.enums.ScenarioType;
 import com.mahendra.helpers.PropertiesHelpers;
 import com.mahendra.projects.fakestore.clients.AuthClient;
 import io.restassured.path.json.JsonPath;
+import io.qameta.allure.Param;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
@@ -17,7 +18,6 @@ import java.util.Locale;
 import java.util.Map;
 
 import static org.hamcrest.Matchers.equalTo;
-import static org.testng.Assert.assertEquals;
 
 public class LoginApiTest extends BaseApiTest {
 
@@ -45,9 +45,9 @@ public class LoginApiTest extends BaseApiTest {
         String token = authClient.login(credentials(USERNAME, PASSWORD)).then().statusCode(201)
                 .extract().path("token");
         String[] parts = token.split("\\.");
-        assertEquals(parts.length, 3, "Number of JWT parts");
+        assertEquals(parts.length, 3, "number of JWT parts");
         String payload = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
-        assertEquals(JsonPath.from(payload).getString("user"), USERNAME);
+        assertEquals(JsonPath.from(payload).getString("user"), USERNAME, "username in the token");
     }
 
     @Test(description = "TC_AU_002 - Validate login with a wrong password")
@@ -77,7 +77,7 @@ public class LoginApiTest extends BaseApiTest {
     @Test(description = "TC_AU_005 - Validate login with missing or empty credentials", dataProvider = "incompleteCredentials")
     @FrameworkAnnotation(author = AuthorType.Mahendra, category = {CategoryType.API, CategoryType.FUNCTIONALITY},
             scenarioType = {ScenarioType.NEGATIVE})
-    public void TC_AU_005_loginWithIncompleteCredentials(String missing) {
+    public void TC_AU_005_loginWithIncompleteCredentials(@Param(name = "body") String missing) {
         Map<String, String> body = switch (missing) {
             case "username only" -> Map.of("username", USERNAME);
             case "password only" -> Map.of("password", PASSWORD);

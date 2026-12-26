@@ -446,7 +446,9 @@ Contoh: `projects/fakestore`, dengan skenario di `docs/scenarios/fakestore_api_t
 
 - Test `extends BaseApiTest` (base URL dan timeout, tanpa browser), nama class berakhiran `ApiTest`, dan kategorinya selalu memuat `CategoryType.API`.
 - Class di `clients/` berisi satu method per endpoint dan mengembalikan `Response`, tanpa assertion. Assertion tetap di test.
-- `ApiRequests.request()` melampirkan request dan response ke Allure. Endpoint yang memuat password atau token wajib memakai `sensitiveRequest()`, yang hanya mencatat method, URL, dan status code.
+- `ApiRequests.request()` memakai `ApiReport.filter()`: setiap request, `statusCode(...)`, dan `body(...)` otomatis menjadi step di Allure dengan nilai expected dan actual, serta lampiran JSON request dan response. Untuk perbandingan lain pakai `assertEquals(actual, expected, "nama step")` dari `BaseApiTest`, bukan dari TestNG.
+- Nilai field `password` dan `token` disembunyikan oleh `ApiReport.mask()`. Kalau API punya field rahasia lain, tambahkan namanya di sana.
+- Judul dan deskripsi di report diambil dari `docs/scenarios/<project>_api_testcases.xlsx` berdasarkan ID di awal nama method (`TC_PD_001_...`).
 - Assertion mengikuti perilaku API yang sebenarnya. Penyimpangan dari praktik REST ditulis sebagai komentar `// Deviation: ...` di test dan di kolom `Comments` sheet.
 - Fake Store tidak menyimpan hasil POST/PUT/PATCH/DELETE, jadi test tidak perlu membersihkan data. `TC_PD_012` gagal bila perilaku ini berubah.
 - `POST /users` menjawab id 1 atau 11 secara acak: jangan memeriksa nilai id-nya.

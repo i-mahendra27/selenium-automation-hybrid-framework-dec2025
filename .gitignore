@@ -42,6 +42,7 @@ build/
 # Logs, screenshots and videos
 /exports/
 
+/.allure/
 /.agenttmp/
 /tools/
 /.claude/settings.local.json

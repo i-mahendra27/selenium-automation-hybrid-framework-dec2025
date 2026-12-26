@@ -8,6 +8,7 @@ import com.mahendra.enums.ScenarioType;
 import com.mahendra.projects.fakestore.clients.ProductClient;
 import com.mahendra.projects.fakestore.models.Product;
 import com.mahendra.utils.DataFakerUtils;
+import io.qameta.allure.Param;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
@@ -22,7 +23,6 @@ import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
-import static org.testng.Assert.assertEquals;
 
 public class ProductApiTest extends BaseApiTest {
 
@@ -71,8 +71,8 @@ public class ProductApiTest extends BaseApiTest {
         List<Integer> ids = productClient.getAll().then().statusCode(200)
                 .body(matchesJsonSchemaInClasspath(SCHEMA))
                 .extract().jsonPath().getList("id", Integer.class);
-        assertEquals(ids.size(), TOTAL_PRODUCTS);
-        assertEquals(new HashSet<>(ids).size(), TOTAL_PRODUCTS, "Product ids must be unique");
+        assertEquals(ids.size(), TOTAL_PRODUCTS, "number of products");
+        assertEquals(new HashSet<>(ids).size(), TOTAL_PRODUCTS, "number of unique product ids");
     }
 
     @Test(description = "TC_PD_002 - Validate retrieving a single product by a valid id")
@@ -99,9 +99,10 @@ public class ProductApiTest extends BaseApiTest {
                 .extract().jsonPath().getList("id", Integer.class);
         List<Integer> descending = productClient.getAll(Map.of("sort", "desc")).then().statusCode(200)
                 .extract().jsonPath().getList("id", Integer.class);
-        assertEquals(ascending.size(), TOTAL_PRODUCTS);
-        assertEquals(ascending, ascending.stream().sorted().toList());
-        assertEquals(descending, ascending.stream().sorted(Comparator.reverseOrder()).toList());
+        assertEquals(ascending.size(), TOTAL_PRODUCTS, "number of products");
+        assertEquals(ascending, ascending.stream().sorted().toList(), "ids are in ascending order");
+        assertEquals(descending, ascending.stream().sorted(Comparator.reverseOrder()).toList(),
+                "ids are in descending order");
     }
 
     @Test(description = "TC_PD_005 - Validate combining limit and sort")
@@ -124,7 +125,7 @@ public class ProductApiTest extends BaseApiTest {
     @Test(description = "TC_PD_007 - Validate retrieving the products of each category", dataProvider = "categories")
     @FrameworkAnnotation(author = AuthorType.Mahendra, category = {CategoryType.API, CategoryType.FUNCTIONALITY},
             scenarioType = {ScenarioType.POSITIVE})
-    public void TC_PD_007_getProductsByCategory(String category, int total) {
+    public void TC_PD_007_getProductsByCategory(@Param(name = "category") String category, @Param(name = "total") int total) {
         productClient.getByCategory(category).then().statusCode(200)
                 .body("", hasSize(total))
                 .body("category", everyItem(equalTo(category)));
@@ -136,7 +137,7 @@ public class ProductApiTest extends BaseApiTest {
     public void TC_PD_008_createProduct() {
         Product product = newProduct();
         Product created = productClient.create(product).then().statusCode(201).extract().as(Product.class);
-        assertEquals(created, product.withId(NEW_ID));
+        assertEquals(created, product.withId(NEW_ID), "created product holds the values that were sent");
     }
 
     @Test(description = "TC_PD_009 - Validate replacing a product")
@@ -145,7 +146,7 @@ public class ProductApiTest extends BaseApiTest {
     public void TC_PD_009_replaceProduct() {
         Product product = newProduct();
         Product replaced = productClient.replace(1, product).then().statusCode(200).extract().as(Product.class);
-        assertEquals(replaced, product.withId(1));
+        assertEquals(replaced, product.withId(1), "replaced product holds the values that were sent");
     }
 
     @Test(description = "TC_PD_010 - Validate updating only the price of a product")
@@ -153,7 +154,7 @@ public class ProductApiTest extends BaseApiTest {
             scenarioType = {ScenarioType.POSITIVE})
     public void TC_PD_010_updateProductPrice() {
         Product updated = productClient.update(1, Map.of("price", 9.99)).then().statusCode(200).extract().as(Product.class);
-        assertEquals(updated, new Product(1, null, 9.99, null, null, null));
+        assertEquals(updated, new Product(1, null, 9.99, null, null, null), "response holds only the id and the new price");
     }
 
     @Test(description = "TC_PD_011 - Validate deleting a product")
@@ -179,7 +180,7 @@ public class ProductApiTest extends BaseApiTest {
     @Test(description = "TC_PD_013 - Validate retrieving a product that does not exist", dataProvider = "missingIds")
     @FrameworkAnnotation(author = AuthorType.Mahendra, category = {CategoryType.API, CategoryType.SANITY},
             scenarioType = {ScenarioType.NEGATIVE})
-    public void TC_PD_013_getMissingProduct(Object id) {
+    public void TC_PD_013_getMissingProduct(@Param(name = "id") Object id) {
         // Deviation: a missing resource should return 404
         productClient.getById(id).then().statusCode(200).body(emptyString());
     }
@@ -187,7 +188,7 @@ public class ProductApiTest extends BaseApiTest {
     @Test(description = "TC_PD_014 - Validate invalid values of the limit parameter", dataProvider = "invalidLimits")
     @FrameworkAnnotation(author = AuthorType.Mahendra, category = {CategoryType.API, CategoryType.FUNCTIONALITY},
             scenarioType = {ScenarioType.NEGATIVE})
-    public void TC_PD_014_invalidLimit(Object limit, int total) {
+    public void TC_PD_014_invalidLimit(@Param(name = "limit") Object limit, @Param(name = "total") int total) {
         // Deviation: an invalid limit should return 400
         productClient.getAll(Map.of("limit", limit)).then().statusCode(200).body("", hasSize(total));
     }
@@ -195,7 +196,7 @@ public class ProductApiTest extends BaseApiTest {
     @Test(description = "TC_PD_015 - Validate retrieving the products of an unknown category", dataProvider = "unknownCategories")
     @FrameworkAnnotation(author = AuthorType.Mahendra, category = {CategoryType.API, CategoryType.FUNCTIONALITY},
             scenarioType = {ScenarioType.NEGATIVE})
-    public void TC_PD_015_getUnknownCategory(String category) {
+    public void TC_PD_015_getUnknownCategory(@Param(name = "category") String category) {
         productClient.getByCategory(category).then().statusCode(200).body("", hasSize(0));
     }
 
@@ -210,7 +211,7 @@ public class ProductApiTest extends BaseApiTest {
     @Test(description = "TC_PD_017 - Validate creating a product with an invalid price", dataProvider = "invalidPrices")
     @FrameworkAnnotation(author = AuthorType.Mahendra, category = {CategoryType.API, CategoryType.FUNCTIONALITY},
             scenarioType = {ScenarioType.NEGATIVE})
-    public void TC_PD_017_createProductWithInvalidPrice(Object price) {
+    public void TC_PD_017_createProductWithInvalidPrice(@Param(name = "price") Object price) {
         // Deviation: invalid data should return 400
         productClient.create(Map.of("title", "Invalid price", "price", price)).then().statusCode(201)
                 .body("price", equalTo(price));
@@ -251,7 +252,7 @@ public class ProductApiTest extends BaseApiTest {
         // Deviation: a missing resource should return 404
         Product product = newProduct();
         Product replaced = productClient.replace(UNKNOWN_ID, product).then().statusCode(200).extract().as(Product.class);
-        assertEquals(replaced, product.withId(UNKNOWN_ID));
+        assertEquals(replaced, product.withId(UNKNOWN_ID), "replaced product holds the values that were sent");
         productClient.delete(UNKNOWN_ID).then().statusCode(200).body(emptyString());
     }
 

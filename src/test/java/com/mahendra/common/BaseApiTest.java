@@ -1,7 +1,9 @@
 package com.mahendra.common;
 
 import com.mahendra.constants.FrameworkConstants;
+import com.mahendra.reports.ApiReport;
 import io.restassured.RestAssured;
+import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 
 import java.time.Duration;
@@ -18,5 +20,10 @@ public class BaseApiTest {
         RestAssured.baseURI = FrameworkConstants.URL_FAKESTORE_API;
         RestAssured.config = RestAssured.config().httpClient(
                 httpClientConfig().connectTimeout(TIMEOUT).readTimeout(TIMEOUT));
+    }
+
+    /** Compares two values and shows them in the report as the step "Verify {name}". */
+    protected static void assertEquals(Object actual, Object expected, String name) {
+        ApiReport.verify(name, expected, actual, () -> Assert.assertEquals(actual, expected, name));
     }
 }

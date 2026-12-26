@@ -8,6 +8,7 @@ import com.mahendra.enums.ScenarioType;
 import com.mahendra.projects.fakestore.clients.UserClient;
 import com.mahendra.projects.fakestore.models.User;
 import com.mahendra.utils.DataFakerUtils;
+import io.qameta.allure.Param;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
@@ -19,7 +20,6 @@ import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInC
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.instanceOf;
-import static org.testng.Assert.assertEquals;
 
 public class UserApiTest extends BaseApiTest {
 
@@ -81,8 +81,8 @@ public class UserApiTest extends BaseApiTest {
 
         List<Integer> ids = userClient.getAll(Map.of("sort", "desc")).then().statusCode(200)
                 .extract().jsonPath().getList("id", Integer.class);
-        assertEquals(ids.size(), TOTAL_USERS);
-        assertEquals(ids, ids.stream().sorted(Comparator.reverseOrder()).toList());
+        assertEquals(ids.size(), TOTAL_USERS, "number of users");
+        assertEquals(ids, ids.stream().sorted(Comparator.reverseOrder()).toList(), "ids are in descending order");
     }
 
     @Test(description = "TC_US_004 - Validate creating a user with valid data")
@@ -98,7 +98,7 @@ public class UserApiTest extends BaseApiTest {
     public void TC_US_005_replaceUser() {
         User user = newUser();
         User replaced = userClient.replace(1, user).then().statusCode(200).extract().as(User.class);
-        assertEquals(replaced, user);
+        assertEquals(replaced, user, "replaced user holds the values that were sent");
     }
 
     @Test(description = "TC_US_006 - Validate updating only the email of a user")
@@ -121,7 +121,7 @@ public class UserApiTest extends BaseApiTest {
     @Test(description = "TC_US_008 - Validate retrieving a user that does not exist", dataProvider = "missingIds")
     @FrameworkAnnotation(author = AuthorType.Mahendra, category = {CategoryType.API, CategoryType.SANITY},
             scenarioType = {ScenarioType.NEGATIVE})
-    public void TC_US_008_getMissingUser(int id) {
+    public void TC_US_008_getMissingUser(@Param(name = "id") int id) {
         // Deviation: a missing resource should return 404
         userClient.getById(id).then().statusCode(200).body(equalTo("null"));
     }
@@ -138,7 +138,7 @@ public class UserApiTest extends BaseApiTest {
     @Test(description = "TC_US_010 - Validate creating a user with invalid data", dataProvider = "invalidUsers")
     @FrameworkAnnotation(author = AuthorType.Mahendra, category = {CategoryType.API, CategoryType.FUNCTIONALITY},
             scenarioType = {ScenarioType.NEGATIVE})
-    public void TC_US_010_createUserWithInvalidData(String reason, Map<String, String> user) {
+    public void TC_US_010_createUserWithInvalidData(@Param(name = "reason") String reason, @Param(name = "user") Map<String, String> user) {
         // Deviation: invalid data should return 400
         createAndVerifyIdOnly(user);
     }

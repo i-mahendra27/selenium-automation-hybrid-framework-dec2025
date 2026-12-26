@@ -4,7 +4,7 @@ import io.restassured.response.Response;
 
 import java.util.Map;
 
-import static com.mahendra.projects.fakestore.clients.ApiRequests.sensitiveRequest;
+import static com.mahendra.projects.fakestore.clients.ApiRequests.request;
 
 public class UserClient {
 
@@ -16,26 +16,26 @@ public class UserClient {
     }
 
     public Response getAll(Map<String, ?> queryParams) {
-        return sensitiveRequest().queryParams(queryParams).get(PATH);
+        return request().queryParams(queryParams).get(PATH);
     }
 
     public Response getById(Object id) {
-        return sensitiveRequest().get(PATH_WITH_ID, id);
+        return request().get(PATH_WITH_ID, id);
     }
 
     public Response create(Object body) {
-        return sensitiveRequest().body(body).post(PATH);
+        return request().body(body).post(PATH);
     }
 
     public Response replace(Object id, Object body) {
-        return sensitiveRequest().body(body).put(PATH_WITH_ID, id);
+        return request().body(body).put(PATH_WITH_ID, id);
     }
 
     public Response update(Object id, Object body) {
-        return sensitiveRequest().body(body).patch(PATH_WITH_ID, id);
+        return request().body(body).patch(PATH_WITH_ID, id);
     }
 
     public Response delete(Object id) {
-        return sensitiveRequest().delete(PATH_WITH_ID, id);
+        return request().delete(PATH_WITH_ID, id);
     }
 }

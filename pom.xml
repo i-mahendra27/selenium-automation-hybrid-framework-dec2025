@@ -235,18 +235,19 @@
             <version>${rest-assured.version}</version>
         </dependency>
 
+        <!-- Source: https://mvnrepository.com/artifact/io.rest-assured/xml-path -->
+        <!-- ApiReport wraps the Response interface, which refers to XmlPath -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>xml-path</artifactId>
+            <version>${rest-assured.version}</version>
+        </dependency>
+
         <!-- Source: https://mvnrepository.com/artifact/io.rest-assured/json-schema-validator -->
         <dependency>
             <groupId>io.rest-assured</groupId>
             <artifactId>json-schema-validator</artifactId>
             <version>${rest-assured.version}</version>
-        </dependency>
-
-        <!-- Source: https://mvnrepository.com/artifact/io.qameta.allure/allure-rest-assured -->
-        <dependency>
-            <groupId>io.qameta.allure</groupId>
-            <artifactId>allure-rest-assured</artifactId>
-            <version>${allure-testng.version}</version>
         </dependency>
 
     </dependencies>
@@ -295,7 +296,7 @@
                     </executorInfo>
                     <reportVersion>${allure-plugin-api.version}</reportVersion>
                     <allureDownloadUrl>
-                        ${allure.cmd.download.url}/${allure-plugin-api.version}/allure-commandline-${allure-plugin-api.version}.zip
+                        ${allure.cmd.download.url}/${allure-plugin-api.version}/allure-${allure-plugin-api.version}.zip
                     </allureDownloadUrl>
                 </configuration>
             </plugin>
@@ -317,7 +318,7 @@
                     <configuration>
                         <reportVersion>${allure-plugin-api.version}</reportVersion>
                         <allureDownloadUrl>
-                            ${allure.cmd.download.url}/${allure-plugin-api.version}/allure-commandline-${allure-plugin-api.version}.zip
+                            ${allure.cmd.download.url}/${allure-plugin-api.version}/allure-${allure-plugin-api.version}.zip
                         </allureDownloadUrl>
                     </configuration>
                 </plugin>

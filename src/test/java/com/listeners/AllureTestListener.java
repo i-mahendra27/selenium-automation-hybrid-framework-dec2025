@@ -6,6 +6,8 @@ import com.mahendra.enums.AuthorType;
 import com.mahendra.enums.CategoryType;
 import com.mahendra.enums.ScenarioType;
 import com.mahendra.reports.AllureManager;
+import com.mahendra.reports.ApiReport;
+import com.mahendra.reports.ApiTestCases;
 import io.qameta.allure.listener.TestLifecycleListener;
 import io.qameta.allure.model.Label;
 import io.qameta.allure.model.Status;
@@ -18,7 +20,11 @@ import org.testng.ITestResult;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static com.mahendra.constants.FrameworkConstants.SCREENSHOT_FAILED_TCS;
 import static com.mahendra.constants.FrameworkConstants.SCREENSHOT_PASSED_TCS;
@@ -33,6 +39,9 @@ public class AllureTestListener implements TestLifecycleListener, ITestListener 
      * Disimpan per thread karena Allure listener dan TestNG listener jalan di thread yang sama.
      */
     private static final ThreadLocal<FrameworkAnnotation> TEST_METADATA = new ThreadLocal<>();
+
+    private static final Pattern API_TEST = Pattern.compile(
+            "com\\.mahendra\\.projects\\.(?<project>\\w+)\\..*ApiTest\\.(?<id>TC_[A-Z]+_\\d+).*");
 
     private static final Set<String> GROUPING_LABELS = Set.of("parentSuite", "suite", "subSuite", "epic", "feature");
 
@@ -107,6 +116,7 @@ public class AllureTestListener implements TestLifecycleListener, ITestListener 
     @Override
     public void beforeTestWrite(TestResult result) {
         applyReportGrouping(result);
+        applyApiTestCase(result);
     }
 
     @Override
@@ -136,6 +146,23 @@ public class AllureTestListener implements TestLifecycleListener, ITestListener 
         labels.add(new Label().setName("epic").setValue(layer));
         labels.add(new Label().setName("feature").setValue(module));
         result.setLabels(labels);
+    }
+
+    /**
+     * Khusus test API: judul dan deskripsi diambil dari docs/scenarios/{project}_api_testcases.xlsx,
+     * dan password di parameter test disembunyikan.
+     */
+    private void applyApiTestCase(TestResult result) {
+        Matcher test = API_TEST.matcher(Objects.toString(result.getFullName()));
+        if (!test.matches()) {
+            return;
+        }
+        result.getParameters().forEach(parameter -> parameter.setValue(ApiReport.mask(parameter.getValue())));
+        Map<String, String> testCase = ApiTestCases.find(test.group("project"), test.group("id"));
+        if (testCase != null) {
+            result.setName(test.group("id") + " - " + testCase.get("Test Case Title"));
+            result.setDescriptionHtml(ApiTestCases.describe(testCase));
+        }
     }
 
     /* ============ TestNG listener: ambil metadata dari @FrameworkAnnotation ============ */
