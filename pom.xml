@@ -32,26 +32,23 @@
         <webdriver.version>6.4.0</webdriver.version>
         <lombok.version>1.18.46</lombok.version>
         <owner.version>1.0.12</owner.version>
-        <json.path.version>3.0.0</json.path.version>
-        <jackson.databind.version>3.3.0</jackson.databind.version>
-        <jackson.core.version>3.3.0</jackson.core.version>
         <allure-maven.version>3.1.0</allure-maven.version>
         <allure-testng.version>3.1.1</allure-testng.version>
+        <allure-java-commons.version>3.1.1</allure-java-commons.version>
         <allure-plugin-api.version>2.46.1</allure-plugin-api.version>
         <allure-attachments.version>2.35.5</allure-attachments.version>
         <allure-environment-writer.version>1.0.0</allure-environment-writer.version>
-        <extent-reports.version>5.1.2</extent-reports.version>
         <apache-poi.version>6.0.0</apache-poi.version>
         <apache-po-ooxml.version>6.0.0</apache-po-ooxml.version>
         <apache-commons-io.version>2.22.0</apache-commons-io.version>
-        <zt-zip.version>1.18.3</zt-zip.version>
         <javax-mail.version>1.6.2</javax-mail.version>
         <datafaker.version>2.7.0</datafaker.version>
         <monte-screen-recorder.version>0.7.7.0</monte-screen-recorder.version>
         <mysql-connector-j.version>26.7.0</mysql-connector-j.version>
         <aspect-j-weaver.version>1.9.27</aspect-j-weaver.version>
         <apache-commons-lang.version>3.21.0</apache-commons-lang.version>
-        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
+        <rest-assured.version>7.0.1</rest-assured.version>
     </properties>
 
     <dependencies>
@@ -97,32 +94,18 @@
             <version>${owner.version}</version>
         </dependency>
 
-        <!-- Source: https://mvnrepository.com/artifact/com.jayway.jsonpath/json-path -->
-        <dependency>
-            <groupId>com.jayway.jsonpath</groupId>
-            <artifactId>json-path</artifactId>
-            <version>${json.path.version}</version>
-        </dependency>
-
-        <!-- Source: https://mvnrepository.com/artifact/tools.jackson.core/jackson-databind -->
-        <dependency>
-            <groupId>tools.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>${jackson.databind.version}</version>
-        </dependency>
-
-        <!-- Source: https://mvnrepository.com/artifact/tools.jackson.core/jackson-core -->
-        <dependency>
-            <groupId>tools.jackson.core</groupId>
-            <artifactId>jackson-core</artifactId>
-            <version>${jackson.core.version}</version>
-        </dependency>
-
         <!-- Source: https://mvnrepository.com/artifact/io.qameta.allure/allure-testng -->
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-testng</artifactId>
             <version>${allure-testng.version}</version>
+        </dependency>
+
+        <!-- Source: https://mvnrepository.com/artifact/io.qameta.allure/allure-java-commons -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-java-commons</artifactId>
+            <version>${allure-java-commons.version}</version>
         </dependency>
 
         <!-- Source: https://mvnrepository.com/artifact/io.qameta.allure/allure-plugin-api -->
@@ -144,13 +127,6 @@
             <groupId>com.github.automatedowl</groupId>
             <artifactId>allure-environment-writer</artifactId>
             <version>${allure-environment-writer.version}</version>
-        </dependency>
-
-        <!-- Source: https://mvnrepository.com/artifact/com.aventstack/extentreports -->
-        <dependency>
-            <groupId>com.aventstack</groupId>
-            <artifactId>extentreports</artifactId>
-            <version>${extent-reports.version}</version>
         </dependency>
 
         <!-- Source: https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-api -->
@@ -202,13 +178,6 @@
             <version>${apache-commons-io.version}</version>
         </dependency>
 
-        <!-- Source: https://mvnrepository.com/artifact/org.zeroturnaround/zt-zip -->
-        <dependency>
-            <groupId>org.zeroturnaround</groupId>
-            <artifactId>zt-zip</artifactId>
-            <version>${zt-zip.version}</version>
-        </dependency>
-
         <!-- Source: https://mvnrepository.com/artifact/com.sun.mail/javax.mail -->
         <dependency>
             <groupId>com.sun.mail</groupId>
@@ -244,11 +213,40 @@
             <version>${aspect-j-weaver.version}</version>
         </dependency>
 
+
         <!-- Source: https://mvnrepository.com/artifact/org.apache.commons/commons-lang3 -->
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
             <version>${apache-commons-lang.version}</version>
+        </dependency>
+
+        <!-- Source: https://mvnrepository.com/artifact/io.rest-assured/rest-assured -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <version>${rest-assured.version}</version>
+        </dependency>
+
+        <!-- Source: https://mvnrepository.com/artifact/io.rest-assured/json-path -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-path</artifactId>
+            <version>${rest-assured.version}</version>
+        </dependency>
+
+        <!-- Source: https://mvnrepository.com/artifact/io.rest-assured/json-schema-validator -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${rest-assured.version}</version>
+        </dependency>
+
+        <!-- Source: https://mvnrepository.com/artifact/io.qameta.allure/allure-rest-assured -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-rest-assured</artifactId>
+            <version>${allure-testng.version}</version>
         </dependency>
 
     </dependencies>
@@ -292,6 +290,9 @@
                 <artifactId>allure-maven</artifactId>
                 <version>${allure-maven.version}</version>
                 <configuration>
+                    <executorInfo>
+                        <reportName>Hybrid Automation Framework | Mahendra</reportName>
+                    </executorInfo>
                     <reportVersion>${allure-plugin-api.version}</reportVersion>
                     <allureDownloadUrl>
                         ${allure.cmd.download.url}/${allure-plugin-api.version}/allure-commandline-${allure-plugin-api.version}.zip

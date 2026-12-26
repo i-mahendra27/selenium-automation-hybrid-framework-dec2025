@@ -37,3 +37,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Logs, screenshots and videos
+/exports/
+# Local helper scripts
+/.agenttmp/
+/tools/
+/.claude/settings.local.json

@@ -8,6 +8,5 @@ public class ConfigFactory {
 
     public static Configuration getConfigs() {
         return ConfigCache.getOrCreate(Configuration.class);
-
     }
 }

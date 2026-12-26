@@ -1,7 +1,8 @@
 package com.mahendra.enums;
 
 public enum CategoryType {
-    REGRESSION,
+    FUNCTIONALITY,
     SMOKE,
-    SANITY
+    SANITY,
+    API
 }

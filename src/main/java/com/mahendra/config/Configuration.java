@@ -19,15 +19,12 @@ public interface Configuration extends Config {
     @Key("HEADLESS")
     Boolean HEADLESS();
 
-    @Key("URL_LOCAL")
-    String URL_LOCAL();
+    @Key("URL_OPENCART")
+    String URL_OPENCART ();
 
     @Key("REMOTE_URL")
     String REMOTE_URL();
 
     @Key("REMOTE_PORT")
     String REMOTE_PORT();
-
-    @Key("EXCEL_DATA_FILE_PATH")
-    String EXCEL_DATA_FILE_PATH();
 }

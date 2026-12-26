@@ -20,7 +20,11 @@ public class DriverManager {
 
     public static void quit() {
         if (DriverManager.getDriver() != null){
-            DriverManager.getDriver().quit();
+            try {
+                DriverManager.getDriver().quit();
+            } finally {
+                driver.remove();
+            }
         }
     }
 

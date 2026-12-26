@@ -1,5 +1,9 @@
 package com.mahendra.annotations;
 
+import com.mahendra.enums.AuthorType;
+import com.mahendra.enums.CategoryType;
+import com.mahendra.enums.ScenarioType;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -11,6 +15,7 @@ public @interface FrameworkAnnotation {
     // This is not a method
     public AuthorType[] author();
 
-    // public String[] category();
     public CategoryType[] category();
+
+    public ScenarioType[] scenarioType();
 }
