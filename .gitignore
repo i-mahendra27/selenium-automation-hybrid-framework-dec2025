@@ -38,9 +38,10 @@ build/
 ### Mac OS ###
 .DS_Store
 
+/src/test/resources/config/secrets.properties
 # Logs, screenshots and videos
 /exports/
-# Local helper scripts
+
 /.agenttmp/
 /tools/
 /.claude/settings.local.json
